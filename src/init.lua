@@ -29,12 +29,13 @@ local windowsDriveLetter = "^%a:\\"
 
 ---@param p string
 function path.isAbsolute(p)
-	if string.sub(p, 1, 1) == path.separator then
+	local first = string.sub(p, 1, 1)
+	if first == "/" then
 		return true
 	end
 
 	if isWindows then
-		return string.match(p, windowsDriveLetter) ~= nil
+		return first == "\\" or string.match(p, windowsDriveLetter) ~= nil
 	end
 end
 
