@@ -10,11 +10,13 @@ local slash = isWindows and "[/\\]" or "/"
 local notSlash = isWindows and "[^/\\]" or "[^/]"
 
 ---@param p string
+---@return string
 function path.basename(p)
 	return string.match(p, "(" .. notSlash .. "+)$") or ""
 end
 
 ---@param p string
+---@return string
 function path.extension(p)
 	local base = path.basename(p)
 	if base:sub(1, 1) == "." and not base:find(".", 2, true) then
