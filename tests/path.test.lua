@@ -74,4 +74,18 @@ test.it("relative computes relative path between directories", function()
 	test.equal(path.relative(sep .. "a" .. sep .. "b" .. sep .. "c", sep .. "a"), ".." .. sep .. "..")
 end)
 
-return test.run()
+test.it("a backslash separates on Windows only", function()
+	if sep == "\\" then
+		test.equal(path.basename("a\\b/c\\d"), "d")
+		test.equal(path.dirname("a/b\\c"), "a/b")
+		test.truthy(path.isAbsolute("C:/a"))
+		test.truthy(path.isAbsolute("C:\\a"))
+		test.equal(path.normalize("C:/a/../b"), "C:\\b")
+		test.equal(path.normalize("/a/b"), "\\a\\b")
+	else
+		test.equal(path.basename("a/b\\c"), "b\\c")
+		test.equal(path.dirname("a\\b"), ".")
+		test.equal(path.normalize("a\\..\\b"), "a\\..\\b")
+	end
+end)
+

@@ -4,9 +4,14 @@ path.separator = string.sub(package.config, 1, 1)
 
 local isWindows = path.separator == "\\"
 
+-- Windows takes both slashes everywhere. Elsewhere a backslash is a letter like any other, which a
+-- file name may have.
+local slash = isWindows and "[/\\]" or "/"
+local notSlash = isWindows and "[^/\\]" or "[^/]"
+
 ---@param p string
 function path.basename(p)
-	return string.match(p, "([^/\\]+)$") or ""
+	return string.match(p, "(" .. notSlash .. "+)$") or ""
 end
 
 ---@param p string
@@ -19,15 +24,17 @@ function path.extension(p)
 end
 
 ---@param p string
+---@return string
 function path.dirname(p)
-	local dir = p:match("^(.*)[/\\]")
+	local dir = p:match("^(.*)" .. slash)
 	if dir == "" then return "/" end
 	return dir or "."
 end
 
-local windowsDriveLetter = "^%a:\\"
+local windowsDriveLetter = "^%a:[/\\]"
 
 ---@param p string
+---@return boolean?
 function path.isAbsolute(p)
 	local first = string.sub(p, 1, 1)
 	if first == "/" then
@@ -40,15 +47,17 @@ function path.isAbsolute(p)
 end
 
 ---@param p string
+---@return fun(): string?
 function path.parts(p)
-	return string.gmatch(p, "[^/\\]+")
+	return string.gmatch(p, notSlash .. "+")
 end
 
 ---@param p string
+---@return string?
 function path.root(p)
 	local root = string.sub(p, 1, 1)
-	if root == path.separator then
-		return root
+	if root == "/" or root == path.separator then
+		return path.separator
 	end
 
 	if isWindows then
@@ -59,6 +68,8 @@ function path.root(p)
 	end
 end
 
+---@param p string
+---@return string
 function path.normalize(p)
 	local root = path.root(p) -- Root if absolute
 	local isRelative = root == nil
@@ -90,6 +101,7 @@ end
 
 ---@param base string
 ---@param relative string
+---@return string
 function path.resolve(base, relative)
 	if path.isAbsolute(relative) then
 		return path.normalize(relative)
@@ -99,12 +111,14 @@ function path.resolve(base, relative)
 end
 
 ---@param ... string
+---@return string
 function path.join(...)
 	return table.concat({ ... }, path.separator)
 end
 
 ---@param from string
 ---@param to string
+---@return string
 function path.relative(from, to)
 	from = path.normalize(from)
 	to = path.normalize(to)
